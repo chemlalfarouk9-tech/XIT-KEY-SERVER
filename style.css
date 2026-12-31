@@ -36,3 +36,13 @@ body:after{background:radial-gradient(circle at 12% 42%,#ed263b18,transparent 23
 .gate-symbol.telegram{background:#102f43;border-color:#229ed966;color:#29a9e8}
 .gate-symbol.youtube{background:#351018;border-color:#ed263b77;color:#ff0033}
 .gate-symbol.whatsapp{background:#102d20;border-color:#25d36677;color:#25d366}
+
+
+/* Circular countdown: appears only after the channel button is pressed */
+.countdown-circle{--timer-progress:0deg;width:88px;height:88px;margin:22px auto 4px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:conic-gradient(#ff344d var(--timer-progress),#ffffff18 0);box-shadow:0 0 24px #ed263b35;animation:timer-pop .25s ease-out}
+.countdown-circle::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#100b0d;border:1px solid #ed263b55}
+.countdown-circle span,.countdown-circle small{position:relative;z-index:1}
+.countdown-circle span{font-size:28px;font-weight:900;line-height:1;color:#fff;text-shadow:0 0 12px #ff344d}
+.countdown-circle small{font-size:10px;color:#ff9aa6;margin-top:5px}
+.countdown-circle[hidden]{display:none}
+@keyframes timer-pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
