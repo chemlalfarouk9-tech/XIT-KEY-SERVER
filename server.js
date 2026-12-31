@@ -7,106 +7,198 @@ const crypto = require("crypto");
 const app = express();
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "10kb" }));
 
 const PORT = process.env.PORT || 3000;
-const ADMIN_SECRET = process.env.ADMIN_SECRET || "CHANGE_THIS_SECRET";
+const ADMIN_SECRET = process.env.ADMIN_SECRET;
 const APP_VERSION = process.env.APP_VERSION || "1.0";
-
 const DATA_DIR = process.env.DATA_DIR || "/data";
 
-if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+if (!ADMIN_SECRET) {
+console.error("ADMIN_SECRET is missing!");
+process.exit(1);
 }
+
+fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const DB = path.join(DATA_DIR, "keys.json");
 
 function loadKeys() {
-    if (!fs.existsSync(DB)) return [];
-    return JSON.parse(fs.readFileSync(DB, "utf8"));
+try {
+if (!fs.existsSync(DB)) return [];
+return JSON.parse(fs.readFileSync(DB, "utf8"));
+} catch (error) {
+console.error("Database read error:", error);
+throw error;
+}
 }
 
 function saveKeys(keys) {
-    fs.writeFileSync(DB, JSON.stringify(keys, null, 2));
+const temp = DB + ".tmp";
+fs.writeFileSync(temp, JSON.stringify(keys, null, 2));
+fs.renameSync(temp, DB);
 }
 
 function generateKey() {
-    return "XIT-" + crypto.randomBytes(4)
-        .toString("hex").toUpperCase();
+return "XIT-" + crypto.randomBytes(4)
+.toString("hex").toUpperCase();
+}
+
+function adminOnly(req, res, next) {
+const token = req.headers.authorization;
+
+if (token !== ADMIN_SECRET) {
+    return res.status(401).json({
+        success: false,
+        error: "Unauthorized"
+    });
+}
+
+next();
+
 }
 
 // الصفحة الرئيسية
 app.get("/", (req, res) => {
-    res.send("XIT KEY SERVER ONLINE");
+res.send("XIT KEY SERVER ONLINE");
 });
 
-// إنشاء مفتاح
-app.post("/admin/create", (req, res) => {
-    if (req.headers.authorization !== ADMIN_SECRET) {
-        return res.status(401).json({ error: "Unauthorized" });
-    }
+// إنشاء مفتاح دائم
+app.post("/admin/create", adminOnly, (req, res) => {
+const keys = loadKeys();
+let key;
 
-    const keys = loadKeys();
-    let key;
+do {
+    key = generateKey();
+} while (keys.some(k => k.key === key));
 
-    do {
-        key = generateKey();
-    } while (keys.some(k => k.key === key));
-
-    keys.push({
-        key,
-        activations: {},
-        blocked: false
-    });
-
-    saveKeys(keys);
-
-    res.json({
-        success: true,
-        key
-    });
+keys.push({
+    key: key,
+    deviceId: null,
+    blocked: false,
+    createdAt: new Date().toISOString()
 });
 
-// التحقق من المفتاح
+saveKeys(keys);
+
+res.json({
+    success: true,
+    key: key,
+    permanent: true
+});
+
+});
+
+// حظر مفتاح
+app.post("/admin/block", adminOnly, (req, res) => {
+const { key } = req.body;
+const keys = loadKeys();
+const item = keys.find(k => k.key === key);
+
+if (!item) {
+    return res.status(404).json({
+        success: false,
+        error: "KEY_NOT_FOUND"
+    });
+}
+
+item.blocked = true;
+saveKeys(keys);
+
+res.json({ success: true, blocked: true });
+
+});
+
+// إلغاء حظر مفتاح
+app.post("/admin/unblock", adminOnly, (req, res) => {
+const { key } = req.body;
+const keys = loadKeys();
+const item = keys.find(k => k.key === key);
+
+if (!item) {
+    return res.status(404).json({
+        success: false,
+        error: "KEY_NOT_FOUND"
+    });
+}
+
+item.blocked = false;
+saveKeys(keys);
+
+res.json({ success: true, blocked: false });
+
+});
+
+// حذف مفتاح نهائياً
+app.post("/admin/delete", adminOnly, (req, res) => {
+const { key } = req.body;
+const keys = loadKeys();
+const filtered = keys.filter(k => k.key !== key);
+
+if (filtered.length === keys.length) {
+    return res.status(404).json({
+        success: false,
+        error: "KEY_NOT_FOUND"
+    });
+}
+
+saveKeys(filtered);
+
+res.json({ success: true, deleted: true });
+
+});
+
+// التحقق من المفتاح وربطه بجهاز واحد
 app.post("/verify", (req, res) => {
-    const { key, version } = req.body;
+const { key, version, deviceId } = req.body;
 
-    if (!key || version !== APP_VERSION) {
-        return res.status(400).json({
-            valid: false,
-            error: "Invalid request"
-        });
-    }
-
-    const keys = loadKeys();
-    const item = keys.find(k => k.key === key);
-
-    if (!item || item.blocked) {
-        return res.json({ valid: false });
-    }
-
-    const now = Date.now();
-
-    if (!item.activations[version]) {
-        item.activations[version] = now + 48 * 60 * 60 * 1000;
-        saveKeys(keys);
-    }
-
-    const expiry = item.activations[version];
-
-    if (now >= expiry) {
-        return res.json({
-            valid: false,
-            error: "KEY_EXPIRED"
-        });
-    }
-
-    res.json({
-        valid: true,
-        expiresAt: expiry
+if (
+    typeof key !== "string" ||
+    typeof deviceId !== "string" ||
+    !/^[A-Za-z0-9_-]{8,128}$/.test(deviceId) ||
+    version !== APP_VERSION
+) {
+    return res.status(400).json({
+        valid: false,
+        error: "INVALID_REQUEST"
     });
+}
+
+const keys = loadKeys();
+const item = keys.find(k => k.key === key);
+
+if (!item) {
+    return res.json({
+        valid: false,
+        error: "KEY_NOT_FOUND"
+    });
+}
+
+if (item.blocked) {
+    return res.json({
+        valid: false,
+        error: "KEY_BLOCKED"
+    });
+}
+
+// أول جهاز يستخدم المفتاح يصبح الجهاز المرتبط به
+if (item.deviceId === null) {
+    item.deviceId = deviceId;
+    saveKeys(keys);
+} else if (item.deviceId !== deviceId) {
+    return res.json({
+        valid: false,
+        error: "DEVICE_MISMATCH"
+    });
+}
+
+res.json({
+    valid: true,
+    permanent: true
 });
 
-app.listen(PORT, () => {
-    console.log("XIT KEY SERVER running on " + PORT);
+});
+
+app.listen(PORT, "0.0.0.0", () => {
+console.log("XIT KEY SERVER running on " + PORT);
 });
