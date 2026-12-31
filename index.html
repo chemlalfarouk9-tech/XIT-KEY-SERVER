@@ -1,42 +1,244 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090909"><meta name="description" content="بوابة FAROUK XIT للحصول على مفتاح الوصول.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="بوابة FAROUK XIT للحصول على مفتاح الوصول.">
 <title>FAROUK XIT | بوابة التفعيل</title>
-<link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+
+<link rel="stylesheet" href="assets/style.css">
+<script src="app.js" defer></script>
+
+<style>
+.countdown-box {
+  display: none;
+  text-align: center;
+  margin: 25px auto;
+  padding: 20px;
+  animation: fadeIn .4s ease;
+}
+
+.countdown-number {
+  width: 95px;
+  height: 95px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #ff263f;
+  border-radius: 50%;
+  color: #ff263f;
+  font-size: 48px;
+  font-weight: bold;
+  text-shadow: 0 0 15px #ff263f;
+  box-shadow: 0 0 20px #ff263f55,
+              inset 0 0 20px #ff263f33;
+  animation: pulse 1s infinite;
+}
+
+.countdown-text {
+  color: #fff;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.countdown-number.zero {
+  color: #00ff99;
+  border-color: #00ff99;
+  text-shadow: 0 0 15px #00ff99;
+  box-shadow: 0 0 25px #00ff9955;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 10px #ff263f55;
+  }
+  50% {
+    transform: scale(1.09);
+    box-shadow: 0 0 30px #ff263f99;
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 10px #ff263f55;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
 </head>
+
 <body>
 <main class="shell">
-<header class="topbar"><a class="brand" href="./"><span class="brand-mark">FX</span><span><b>FAROUK <i>XIT</i></b><small>ACCESS PORTAL</small></span></a><span class="online"><span></span> السيرفر متصل</span></header>
+
+<header class="topbar">
+  <a class="brand" href="./">
+    <span class="brand-mark">FX</span>
+    <span>
+      <b>FAROUK <i>XIT</i></b>
+      <small>ACCESS PORTAL</small>
+    </span>
+  </a>
+  <span class="online"><span></span> السيرفر متصل</span>
+</header>
 
 <section class="welcome" id="welcome-screen">
-  <div class="f-orbit" aria-hidden="true"><div class="visual-core"><span class="core-flare" aria-hidden="true">🔑</span><span class="core-ring"></span><span class="core-spark spark-a"></span><span class="core-spark spark-b"></span><span class="core-spark spark-c"></span></div><i class="orbit-dot dot-one"></i><i class="orbit-dot dot-two"></i><i class="orbit-dot dot-three"></i></div>
+  <div class="f-orbit" aria-hidden="true">
+    <div class="visual-core">
+      <span class="core-flare">🔑</span>
+      <span class="core-ring"></span>
+      <span class="core-spark spark-a"></span>
+      <span class="core-spark spark-b"></span>
+      <span class="core-spark spark-c"></span>
+    </div>
+    <i class="orbit-dot dot-one"></i>
+    <i class="orbit-dot dot-two"></i>
+    <i class="orbit-dot dot-three"></i>
+  </div>
+
   <h1 class="welcome-title"><em>XIT KEY</em></h1>
-  <p class="subtitle">أكمل خطوات القنوات للحصول على مفتاح التفعيل الخاص بك.</p>
-  <button id="start-btn" class="primary start-button"><span>أخذ مفتاحي</span><b>←</b></button>
-  <p class="hint">ستظهر لك ثلاث خطوات متتالية، وبعد إكمالها ستنتقل إلى صفحة المفتاح.</p>
+
+  <p class="subtitle">
+    أكمل خطوات القنوات للحصول على مفتاح التفعيل الخاص بك.
+  </p>
+
+  <button id="start-btn" class="primary start-button">
+    <span>أخذ مفتاحي</span>
+    <b>←</b>
+  </button>
+
+  <p class="hint">
+    ستظهر لك ثلاث خطوات متتالية، وبعد إكمالها ستنتقل إلى صفحة المفتاح.
+  </p>
 </section>
 
 <section class="card gate-card" id="gate-screen" hidden>
-  <div class="progress-label"><span id="step-label">التحقق 1 من 3</span><span id="step-count">33%</span></div>
-  <div class="progress-track"><span id="progress-fill"></span></div>
+
+  <div class="progress-label">
+    <span id="step-label">التحقق 1 من 3</span>
+    <span id="step-count">33%</span>
+  </div>
+
+  <div class="progress-track">
+    <span id="progress-fill"></span>
+  </div>
+
   <div class="gate-symbol" id="gate-symbol">➤</div>
+
   <p class="eyebrow">خطوة مطلوبة</p>
+
   <h2 id="gate-title">اشترك في قناة تلجرام</h2>
-  <a id="join-link" class="primary join-button" href="https://t.me/farouk_xit" target="_blank" rel="noopener noreferrer">فتح قناة تلجرام ↗</a>
-  <p class="hint">بعد فتح القناة، ارجع إلى هذه الصفحة. لا يمكن للموقع التأكد آلياً من الاشتراك؛ المتابعة تعتمد على تأكيدك.</p>
+
+  <a id="join-link"
+     class="primary join-button"
+     href="https://t.me/farouk_xit"
+     target="_blank"
+     rel="noopener noreferrer">
+    فتح قناة تلجرام ↗
+  </a>
+
+  <!-- العداد التنازلي -->
+  <div class="countdown-box" id="countdown-box">
+    <div class="countdown-number" id="countdown-number">8</div>
+    <p class="countdown-text" id="countdown-text">
+      جارٍ العد التنازلي...
+    </p>
+  </div>
+
+  <p class="hint">
+    بعد فتح القناة، ارجع إلى هذه الصفحة لإكمال الخطوات.
+  </p>
+
 </section>
 
-<section class="hero" id="key-hero" hidden><div class="hero-icon">🔑</div><p class="eyebrow">نظام الحماية والتحقق</p><h1><em>XIT KEY</em></h1><p class="subtitle">سيتم إنشاء مفتاح فريد وربطه بهذا الجهاز تلقائياً.</p></section>
-<section class="card" id="form-card" hidden>
-<label for="key-input">مفتاح التفعيل</label>
-<div class="input-wrap"><span>⌑</span><input id="key-input" type="text" placeholder="XIT-XXXXXXXX" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
-<button id="verify-btn" class="primary"><span>تحقق من المفتاح</span><b>←</b></button>
-<p class="hint">مفتاحك خاص بهذا الجهاز فقط. احتفظ به ولا تشاركه.</p>
+<section class="hero" id="key-hero" hidden>
+  <div class="hero-icon">🔑</div>
+  <p class="eyebrow">نظام الحماية والتحقق</p>
+  <h1><em>XIT KEY</em></h1>
+  <p class="subtitle">
+    سيتم إنشاء مفتاح فريد وربطه بهذا الجهاز تلقائياً.
+  </p>
 </section>
-<section class="card result" id="result-card" hidden><div class="result-icon" id="result-icon">✓</div><h2 id="result-title">تم التحقق</h2><p id="result-message"></p><button id="again-btn" class="secondary">العودة</button></section>
+
+<section class="card" id="form-card" hidden>
+  <label for="key-input">مفتاح التفعيل</label>
+
+  <div class="input-wrap">
+    <span>⌑</span>
+    <input
+      id="key-input"
+      type="text"
+      placeholder="XIT-XXXXXXXX"
+      maxlength="12"
+      autocomplete="off"
+      autocapitalize="characters"
+      spellcheck="false">
+  </div>
+
+  <button id="verify-btn" class="primary">
+    <span>تحقق من المفتاح</span>
+    <b>←</b>
+  </button>
+
+  <p class="hint">
+    مفتاحك خاص بهذا الجهاز فقط. احتفظ به ولا تشاركه.
+  </p>
+</section>
+
+<section class="card result" id="result-card" hidden>
+  <div class="result-icon" id="result-icon">✓</div>
+  <h2 id="result-title">تم التحقق</h2>
+  <p id="result-message"></p>
+  <button id="again-btn" class="secondary">العودة</button>
+</section>
+
 <div class="status" id="status" role="status" aria-live="polite"></div>
-<footer><div class="line"></div><b>FAROUK <i>XIT</i></b><small>© 2026 — جميع الحقوق محفوظة</small></footer>
+
+<footer>
+  <div class="line"></div>
+  <b>FAROUK <i>XIT</i></b>
+  <small>© 2026 — جميع الحقوق محفوظة</small>
+</footer>
+
 </main>
-</body></html>
+
+<script>
+(() => {
+  const button = document.getElementById("join-link");
+  const box = document.getElementById("countdown-box");
+  const number = document.getElementById("countdown-number");
+  const message = document.getElementById("countdown-text");
+
+  let timer = null;
+
+  button.addEventListener("click", () => {
+    clearInterval(timer);
+
+    let count = 8;
+
+    box.style.display = "block";
+    number.classList.remove("zero");
+    number.textContent = count;
+    message.textContent = "جارٍ العد التنازلي...";
+
+    timer = setInterval(() => {
+      count--;
+
+      number.textContent = count;
+
+      if (count <= 0) {
+        clearInterval(timer);
+        number.classList.add("zero");
+        message.textContent = "انتهى العد التنازلي ✓";
+      }
+    }, 1000);
+  });
+})();
+</script>
+
+</body>
+</html>
