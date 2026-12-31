@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909"><meta name="description" content="بوابة FAROUK XIT للحصول على مفتاح الوصول.">
+<title>FAROUK XIT | بوابة التفعيل</title>
+<link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+</head>
+<body>
+<main class="shell">
+<header class="topbar"><a class="brand" href="./"><span class="brand-mark">FX</span><span><b>FAROUK <i>XIT</i></b><small>ACCESS PORTAL</small></span></a><span class="online"><span></span> السيرفر متصل</span></header>
+
+<section class="welcome" id="welcome-screen">
+  <div class="f-orbit" aria-hidden="true"><div class="visual-core"><span class="core-flare" aria-hidden="true">🔑</span><span class="core-ring"></span><span class="core-spark spark-a"></span><span class="core-spark spark-b"></span><span class="core-spark spark-c"></span></div><i class="orbit-dot dot-one"></i><i class="orbit-dot dot-two"></i><i class="orbit-dot dot-three"></i></div>
+  <h1 class="welcome-title"><em>XIT KEY</em></h1>
+  <p class="subtitle">أكمل خطوات القنوات للحصول على مفتاح التفعيل الخاص بك.</p>
+  <button id="start-btn" class="primary start-button"><span>أخذ مفتاحي</span><b>←</b></button>
+  <p class="hint">ستظهر لك ثلاث خطوات متتالية، وبعد إكمالها ستنتقل إلى صفحة المفتاح.</p>
+</section>
+
+<section class="card gate-card" id="gate-screen" hidden>
+  <div class="progress-label"><span id="step-label">التحقق 1 من 3</span><span id="step-count">33%</span></div>
+  <div class="progress-track"><span id="progress-fill"></span></div>
+  <div class="gate-symbol" id="gate-symbol">➤</div>
+  <p class="eyebrow">خطوة مطلوبة</p>
+  <h2 id="gate-title">اشترك في قناة تلجرام</h2>
+  <a id="join-link" class="primary join-button" href="https://t.me/farouk_xit" target="_blank" rel="noopener noreferrer">فتح قناة تلجرام ↗</a>
+  <div id="countdown-circle" class="countdown-circle" hidden role="status" aria-live="polite" aria-label="الوقت المتبقي"><span id="countdown-number">8</span><small>ثوانٍ</small></div>
+  <p class="hint">بعد فتح القناة، ارجع إلى هذه الصفحة. لا يمكن للموقع التأكد آلياً من الاشتراك؛ المتابعة تعتمد على تأكيدك.</p>
+</section>
+
+<section class="hero" id="key-hero" hidden><div class="hero-icon">🔑</div><p class="eyebrow">نظام الحماية والتحقق</p><h1><em>XIT KEY</em></h1><p class="subtitle">سيتم إنشاء مفتاح فريد وربطه بهذا الجهاز تلقائياً.</p></section>
+<section class="card" id="form-card" hidden>
+<label for="key-input">مفتاح التفعيل</label>
+<div class="input-wrap"><span>⌑</span><input id="key-input" type="text" placeholder="XIT-XXXXXXXX" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+<button id="verify-btn" class="primary"><span>تحقق من المفتاح</span><b>←</b></button>
+<p class="hint">مفتاحك خاص بهذا الجهاز فقط. احتفظ به ولا تشاركه.</p>
+</section>
+<section class="card result" id="result-card" hidden><div class="result-icon" id="result-icon">✓</div><h2 id="result-title">تم التحقق</h2><p id="result-message"></p><button id="again-btn" class="secondary">العودة</button></section>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<footer><div class="line"></div><b>FAROUK <i>XIT</i></b><small>© 2026 — جميع الحقوق محفوظة</small></footer>
+</main>
+</body></html>
