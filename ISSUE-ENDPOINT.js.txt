@@ -1,0 +1,34 @@
+/* أضف هذا المسار إلى server.js قبل app.listen.
+   يعتمد على نفس المتغيرات والدوال الموجودة في مشروعك: keys, saveKeys.
+   لا تنشر ADMIN_SECRET في الواجهة الأمامية.
+*/
+app.post('/issue', async (req, res) => {
+  try {
+    const { version, deviceId } = req.body || {};
+    if (version !== APP_VERSION) return res.status(400).json({ message: 'إصدار الموقع غير متوافق.' });
+    if (typeof deviceId !== 'string' || !/^[A-Za-z0-9_-]{8,128}$/.test(deviceId)) {
+      return res.status(400).json({ message: 'معرّف الجهاز غير صالح.' });
+    }
+    // أعد نفس المفتاح لهذا الجهاز إذا كان قد صدر له مسبقاً.
+    const existing = Object.entries(keys).find(([key, value]) => value.deviceId === deviceId && !value.blocked);
+    if (existing) return res.json({ key: existing[0], permanent: true });
+
+    // منع الإصدار المفتوح بلا حدود: حدّ يومي بسيط لكل عنوان IP.
+    // للإنتاج الأفضل إضافة CAPTCHA وتخزين عدّاد دائم ومحدّد زمني.
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    const now = Date.now();
+    global.issueAttempts ||= new Map();
+    const entry = global.issueAttempts.get(ip) || { count: 0, start: now };
+    if (now - entry.start > 24 * 60 * 60 * 1000) { entry.count = 0; entry.start = now; }
+    if (entry.count >= 5) return res.status(429).json({ message: 'تم بلوغ حد إصدار المفاتيح اليومي لهذا الاتصال.' });
+    entry.count++; global.issueAttempts.set(ip, entry);
+
+    let key;
+    do { key = 'XIT-' + crypto.randomBytes(4).toString('hex').toUpperCase(); } while (keys[key]);
+    keys[key] = { deviceId, blocked: false, createdAt: new Date().toISOString() };
+    saveKeys();
+    return res.json({ key, permanent: true });
+  } catch (error) {
+    return res.status(500).json({ message: 'حدث خطأ أثناء إصدار المفتاح.' });
+  }
+});
