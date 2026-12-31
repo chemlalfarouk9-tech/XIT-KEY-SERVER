@@ -1,5 +1,5 @@
 'use strict';
-const API_BASE = 'https://xit-key-server-production-44285e6d.up.railway.app';
+const API_BASE = 'https://xit-key-server-production.up.railway.app';
 const APP_VERSION = '1.0';
 const $ = id => document.getElementById(id);
 const input = $('key-input'), button = $('verify-btn');
@@ -16,6 +16,7 @@ function getDeviceId(){
 }
 function showGate(){
   clearInterval(countdown);remaining=8;timerStarted=false;
+  $('countdown-circle').hidden=true;$('countdown-number').textContent='8';$('countdown-circle').style.setProperty('--timer-progress','0deg');
   const g=gates[gateIndex];
   $('welcome-screen').hidden=true;$('gate-screen').hidden=false;$('key-hero').hidden=true;$('form-card').hidden=true;$('result-card').hidden=true;
   $('step-label').textContent=`التحقق ${gateIndex+1} من 3`;$('step-count').textContent=`${Math.round((gateIndex+1)/3*100)}%`;
@@ -26,8 +27,11 @@ function showGate(){
 $('start-btn').addEventListener('click',()=>{gateIndex=0;showGate();});
 $('join-link').addEventListener('click',()=>{
   if(timerStarted)return;timerStarted=true;remaining=8;
+  const circle=$('countdown-circle'), number=$('countdown-number');
+  circle.hidden=false;number.textContent=remaining;circle.style.setProperty('--timer-progress','0deg');
   countdown=setInterval(()=>{
-    remaining--;
+    remaining--;number.textContent=remaining;
+    circle.style.setProperty('--timer-progress',`${((8-remaining)/8)*360}deg`);
     if(remaining<=0){
       clearInterval(countdown);
       if(gateIndex<2){gateIndex++;showGate();}
