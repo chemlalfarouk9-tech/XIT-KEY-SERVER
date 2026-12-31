@@ -1,199 +1,62 @@
-(() => {
-  "use strict";
-
-  // رابط السيرفر العام على Railway
-  const API_BASE = "https://xit-key-server-production-44285e6d.up.railway.app";
-  const APP_VERSION = "1.0";
-
-  const $ = (id) => document.getElementById(id);
-  const screens = ["welcome-screen", "gate-screen", "key-hero", "form-card", "result-card"];
-  const channels = [
-    { name: "تلجرام", url: "https://t.me/farouk_xit", logo: `<svg viewBox="0 0 24 24" role="img"><path fill="#29A9EB" d="M21.8 3.2 18.5 20c-.25 1.18-.92 1.47-1.87.92l-5.17-3.81-2.5 2.4c-.28.28-.52.52-1.07.52l.38-5.26 9.57-8.65c.42-.38-.09-.59-.65-.21L5.46 13.28.34 11.68c-1.12-.35-1.14-1.12.24-1.67L20.6 2.3c.93-.34 1.75.23 1.2.9Z"/></svg>` },
-    { name: "يوتيوب", url: "https://www.youtube.com/@FAROUKXIT", logo: `<svg viewBox="0 0 24 24" role="img"><path fill="#FF0033" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>` },
-    { name: "واتساب", url: "https://whatsapp.com/channel/0029Vb9SVjBLCoX2IICQc919", logo: `<svg viewBox="0 0 24 24" role="img"><path fill="#25D366" d="M12 .5a11.5 11.5 0 0 0-9.9 17.4L.5 23.5l5.8-1.5A11.5 11.5 0 1 0 12 .5Zm0 20.9a9.3 9.3 0 0 1-4.7-1.3l-.3-.2-3.4.9.9-3.3-.2-.4A9.3 9.3 0 1 1 12 21.4Zm5.1-7c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a7.5 7.5 0 0 1-2.2-1.4 8.3 8.3 0 0 1-1.5-1.9c-.2-.3 0-.5.2-.7l.5-.6.2-.5-.1-.5-.9-2.1c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.3 1 2.6 1.1 2.8a10.8 10.8 0 0 0 4.2 3.7c.6.3 1.1.5 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4s-.2-.2-.5-.4Z"/></svg>` }
-  ];
-
-  let step = 0;
-  let issueStarted = false;
-  let countdownTimer = null;
-  let countdownValue = 8;
-  let counting = false;
-
-  function show(id) {
-    screens.forEach((screen) => {
-      const el = $(screen);
-      if (el) el.hidden = screen !== id;
-    });
-  }
-
-  function status(message, isError = false) {
-    const el = $("status");
-    if (!el) return;
-    el.textContent = message || "";
-    el.classList.toggle("error", !!isError);
-  }
-
-  function deviceId() {
-    const storageKey = "farouk_xit_device_id";
-    let id = localStorage.getItem(storageKey);
-    if (!id) {
-      id = "FX-" + (crypto.randomUUID
-        ? crypto.randomUUID().replace(/-/g, "")
-        : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join(""));
-      localStorage.setItem(storageKey, id);
+'use strict';
+const API_BASE = 'https://xit-key-server-production-44285e6d.up.railway.app';
+const APP_VERSION = '1.0';
+const $ = id => document.getElementById(id);
+const input = $('key-input'), button = $('verify-btn');
+const gates = [
+  {title:'اشترك في قناة تلجرام',label:'فتح قناة تلجرام ↗',url:'https://t.me/farouk_xit',brand:'telegram',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.8 3.2 18.6 20c-.24 1.18-.88 1.47-1.78.92l-4.92-3.63-2.37 2.28c-.26.26-.48.48-.98.48l.35-5.02 9.14-8.26c.4-.35-.09-.55-.62-.2L6.12 13.7 1.3 12.2c-1.05-.33-1.07-1.05.22-1.56L20.4 3.25c.88-.32 1.65.2 1.4-.05Z"/></svg>'},
+  {title:'اشترك في قناة يوتيوب',label:'فتح قناة يوتيوب ↗',url:'https://www.youtube.com/@FAROUKXIT',brand:'youtube',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>'},
+  {title:'انضم إلى قناة واتساب',label:'فتح قناة واتساب ↗',url:'https://whatsapp.com/channel/0029Vb9SVjBLCoX2IICQc919',brand:'whatsapp',icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2A9.9 9.9 0 0 0 3.5 17l-1.3 4.75L7.1 20.5A10 10 0 1 0 12.04 2Zm0 18.2a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-2.8.74.75-2.72-.2-.3A8.2 8.2 0 1 1 12.04 20.2Zm4.5-6.15c-.25-.13-1.48-.73-1.71-.81-.23-.08-.4-.13-.56.13-.17.25-.64.81-.78.98-.14.17-.29.19-.54.06-.25-.13-1.05-.39-2-1.24-.74-.66-1.24-1.48-1.38-1.73-.14-.25-.02-.39.11-.52.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.09s.9 2.43 1.02 2.6c.13.17 1.77 2.7 4.28 3.79.6.26 1.07.42 1.44.54.6.19 1.14.16 1.57.1.48-.07 1.48-.61 1.69-1.2.21-.59.21-1.1.15-1.2-.06-.11-.23-.17-.48-.3Z"/></svg>'}
+];
+let gateIndex=0, countdown=null, remaining=8, timerStarted=false;
+function getDeviceId(){
+  let id=localStorage.getItem('farouk_xit_device_id');
+  if(!id){id=crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16);});localStorage.setItem('farouk_xit_device_id',id);}
+  return id;
+}
+function showGate(){
+  clearInterval(countdown);remaining=8;timerStarted=false;
+  const g=gates[gateIndex];
+  $('welcome-screen').hidden=true;$('gate-screen').hidden=false;$('key-hero').hidden=true;$('form-card').hidden=true;$('result-card').hidden=true;
+  $('step-label').textContent=`التحقق ${gateIndex+1} من 3`;$('step-count').textContent=`${Math.round((gateIndex+1)/3*100)}%`;
+  $('progress-fill').style.width=`${(gateIndex+1)/3*100}%`;
+  $('gate-title').textContent=g.title;$('gate-symbol').className='gate-symbol '+g.brand;$('gate-symbol').innerHTML=g.icon;$('join-link').textContent=g.label;$('join-link').href=g.url;
+  $('status').textContent='';
+}
+$('start-btn').addEventListener('click',()=>{gateIndex=0;showGate();});
+$('join-link').addEventListener('click',()=>{
+  if(timerStarted)return;timerStarted=true;remaining=8;
+  countdown=setInterval(()=>{
+    remaining--;
+    if(remaining<=0){
+      clearInterval(countdown);
+      if(gateIndex<2){gateIndex++;showGate();}
+      else{issuePersonalKey();}
     }
-    return id;
-  }
+  },1000);
+});
 
-  function renderStep() {
-    const item = channels[step];
-    if (!item) return;
-    $("step-label").textContent = `التحقق ${step + 1} من 3`;
-    $("step-count").textContent = `${Math.round(((step + 1) / 3) * 100)}%`;
-    $("progress-fill").style.width = `${((step + 1) / 3) * 100}%`;
-    $("gate-symbol").innerHTML = item.logo;
-    $("gate-title").textContent = `تابع قناة ${item.name}`;
-    $("social-logo").innerHTML = item.logo;
-    $("join-label").textContent = `فتح قناة ${item.name}`;
-    $("join-link").href = item.url;
-    $("join-link").classList.remove("is-counting");
-    $("join-link").setAttribute("aria-disabled", "false");
-    $("countdown-box").hidden = true;
-    $("countdown-number").textContent = "8";
-    $("countdown-text").textContent = "الانتقال للخطوة التالية بعد...";
-    counting = false;
-    clearInterval(countdownTimer);
-  }
-
-  function showGate() {
-    show("gate-screen");
-    renderStep();
-    status("");
-  }
-
-  function issueKey() {
-    if (issueStarted) return;
-    issueStarted = true;
-    show("key-hero");
-    status("جارٍ الاتصال بالسيرفر وإنشاء مفتاحك...");
-    fetch(`${API_BASE}/issue`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ deviceId: deviceId(), version: APP_VERSION }),
-      cache: "no-store"
-    })
-      .then(async (response) => {
-        let data;
-        try { data = await response.json(); } catch (_) { data = {}; }
-        if (!response.ok) {
-          const error = data.error || `HTTP_${response.status}`;
-          throw new Error(error);
-        }
-        return data;
-      })
-      .then((data) => {
-        if (!data.success || !data.key) throw new Error(data.error || "ISSUE_FAILED");
-        show("form-card");
-        $("key-input").value = data.key;
-        $("key-input").readOnly = true;
-        status("تم إنشاء مفتاحك الدائم بنجاح.");
-      })
-      .catch((error) => {
-        issueStarted = false;
-        show("key-hero");
-        const messages = {
-          FAILED_TO_FETCH: "تعذر الاتصال بالسيرفر. تحقق من رابط السيرفر وإعدادات CORS.",
-          PLEASE_WAIT: "انتظر 10 ثوانٍ ثم حاول مرة أخرى.",
-          KEY_BLOCKED: "هذا المفتاح محظور. تواصل مع الإدارة.",
-          INVALID_REQUEST: "إعدادات إصدار المفتاح غير متطابقة مع السيرفر."
-        };
-        const msg = messages[String(error.message).toUpperCase()] ||
-          `فشل الاتصال بالسيرفر: ${error.message}`;
-        status(msg, true);
-      });
-  }
-
-  $("start-btn")?.addEventListener("click", () => {
-    step = 0;
-    showGate();
-  });
-
-  // يبدأ العداد فور الضغط على زر القناة: 8، 7، ...، 0.
-  // يفتح الرابط في تبويب جديد، ويكمل العداد في صفحة البوابة.
-  $("join-link")?.addEventListener("click", () => {
-    if (counting) return;
-    counting = true;
-    countdownValue = 8;
-    const box = $("countdown-box");
-    const number = $("countdown-number");
-    const text = $("countdown-text");
-    const link = $("join-link");
-    box.hidden = false;
-    link.classList.add("is-counting");
-    link.setAttribute("aria-disabled", "true");
-    number.textContent = "8";
-    box.querySelector(".countdown-ring").style.setProperty("--count-progress", "100%");
-    text.textContent = "جارٍ العد التنازلي للخطوة التالية...";
-    clearInterval(countdownTimer);
-    countdownTimer = window.setInterval(() => {
-      countdownValue -= 1;
-      number.textContent = String(countdownValue);
-      box.querySelector(".countdown-ring").style.setProperty("--count-progress", `${countdownValue / 8 * 100}%`);
-      number.style.animation = "none";
-      void number.offsetWidth;
-      number.style.animation = "numberPop .35s ease";
-      if (countdownValue <= 0) {
-        clearInterval(countdownTimer);
-        counting = false;
-        text.textContent = "اكتمل العد التنازلي ✓";
-        window.setTimeout(() => {
-          step += 1;
-          if (step < channels.length) renderStep();
-          else issueKey();
-        }, 450);
-      }
-    }, 1000);
-  });
-
-  $("verify-btn")?.addEventListener("click", async () => {
-    const key = ($("key-input")?.value || "").trim().toUpperCase();
-    if (!/^XIT-[A-F0-9]{8}$/.test(key)) {
-      status("صيغة المفتاح غير صحيحة.", true);
-      return;
-    }
-    const button = $("verify-btn");
-    button.disabled = true;
-    status("جارٍ التحقق من المفتاح...");
-    try {
-      const response = await fetch(`${API_BASE}/verify`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key, version: APP_VERSION, deviceId: deviceId() }),
-        cache: "no-store"
-      });
-      const data = await response.json();
-      if (!response.ok || !data.valid) throw new Error(data.error || `HTTP_${response.status}`);
-      show("result-card");
-      $("result-icon").textContent = "✓";
-      $("result-title").textContent = "تم التحقق بنجاح";
-      $("result-message").textContent = "مفتاحك صالح ومرتبط بهذا الجهاز.";
-      status("");
-    } catch (error) {
-      status(`تعذر التحقق: ${error.message}`, true);
-    } finally {
-      button.disabled = false;
-    }
-  });
-
-  $("again-btn")?.addEventListener("click", () => {
-    issueStarted = false;
-    show("welcome-screen");
-    status("");
-  });
-
-  // فحص بسيط للسيرفر لا يعتمد على مسار إصدار المفاتيح.
-  fetch(`${API_BASE}/`, { cache: "no-store" }).catch(() => {
-    const online = document.querySelector(".online");
-    if (online) online.innerHTML = '<span></span> تعذر فحص السيرفر';
-  });
-})();
+async function issuePersonalKey(){
+  $('gate-screen').hidden=true;$('key-hero').hidden=false;$('form-card').hidden=true;$('result-card').hidden=true;
+  $('status').textContent='جارٍ إنشاء مفتاحك الشخصي...';
+  try{
+    const response=await fetch(API_BASE+'/issue',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:APP_VERSION,deviceId:getDeviceId()}),cache:'no-store'});
+    const data=await response.json();
+    if(!response.ok||!data.key) throw new Error(data.message||'خدمة إصدار المفاتيح غير مفعّلة على السيرفر بعد.');
+    $('form-card').hidden=false;input.value=data.key;$('status').textContent='تم إنشاء مفتاحك الشخصي. احتفظ به ولا تشاركه.';
+  }catch(e){$('status').textContent=e.message||'تعذر إنشاء المفتاح. حاول لاحقاً.';}
+}
+function showResult(ok,title,message){$('form-card').hidden=true;$('result-card').hidden=false;$('result-icon').textContent=ok?'✓':'!';$('result-icon').style.background=ok?'#123d2a':'#45151b';$('result-icon').style.color=ok?'#4ce39b':'#ff6575';$('result-title').textContent=title;$('result-message').textContent=message;}
+button.addEventListener('click',verify);
+input.addEventListener('input',()=>{input.value=input.value.toUpperCase().replace(/[^A-Z0-9-]/g,'');$('status').textContent='';});
+input.addEventListener('keydown',e=>{if(e.key==='Enter')verify();});
+async function verify(){
+  const key=input.value.trim();if(!/^XIT-[A-Z0-9]{8}$/.test(key)){$('status').textContent='أدخل مفتاحاً صحيحاً بصيغة XIT-XXXXXXXX.';return;}
+  button.disabled=true;button.querySelector('span').textContent='جارٍ التحقق...';$('status').textContent='';
+  try{const response=await fetch(API_BASE+'/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,version:APP_VERSION,deviceId:getDeviceId()}),cache:'no-store'});const data=await response.json();if(!response.ok)throw new Error('تعذر الاتصال بسيرفر التحقق.');
+    if(data.valid)showResult(true,'تم قبول المفتاح','مفتاحك صالح ودائم ومربوط بهذا الجهاز. يمكنك الآن فتح التطبيق.');
+    else{const messages={KEY_NOT_FOUND:'هذا المفتاح غير موجود.',KEY_BLOCKED:'تم إيقاف هذا المفتاح من الإدارة.',DEVICE_MISMATCH:'هذا المفتاح مرتبط بجهاز آخر.',INVALID_REQUEST:'بيانات التحقق غير صحيحة.'};showResult(false,'لم يتم قبول المفتاح',messages[data.error]||'فشل التحقق. تأكد من المفتاح وحاول مجدداً.');}
+  }catch(e){$('status').textContent=e.message||'تعذر الاتصال بالسيرفر. تحقق من الإنترنت.';}
+  finally{button.disabled=false;button.querySelector('span').textContent='تحقق من المفتاح';}
+}
+$('again-btn').addEventListener('click',()=>{$('result-card').hidden=true;$('form-card').hidden=false;$('key-hero').hidden=false;$('status').textContent='';});
